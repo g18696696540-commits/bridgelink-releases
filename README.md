@@ -1,158 +1,100 @@
-# BridgeLink OPC Gateway · Windows 工业协议采集与 OPC UA 网关（Modbus / Siemens S7 / Mitsubishi MC / Omron / MQTT / IEC 104）
+# BridgeLink OPC Gateway（桥联） · Windows 工业协议数采与 OPC UA 商业网关
 
-**BridgeLink OPC Gateway（桥联）** 是一款运行在 Windows 上的**工业数据采集网关**：通过 **39 个自研驱动** 把 PLC、仪表、电力设备、数据库与消息队列的数据统一采集为**标签**，对内提供工程配置与实时监控，对外提供标准 **OPC UA 服务端**（默认 `opc.tcp://<主机>:4840/BridgeLink/Server`）。采集进程以 **Windows 服务**（`BridgeLinkRuntime`）常驻并开机自启，配置端是独立的桌面客户端 **BridgeLink Studio**。
+[![Release](https://img.shields.io/github/v/release/g18696696540-commits/bridgelink-releases?label=最新版本&color=d97706)](../../releases/latest)
+[![Downloads](https://img.shields.io/github/downloads/g18696696540-commits/bridgelink-releases/total?label=累计下载&color=16a34a)](../../releases)
+![Platform](https://img.shields.io/badge/平台-Windows%2010%2F11%2FServer%20x64-0284c7)
+![Protocols](https://img.shields.io/badge/工业驱动-151%20种全内置-f59e0b)
+![License](https://img.shields.io/badge/软件性质-商业专有闭源%20·%20商用须付费-dc2626)
 
-> 未激活可免费试用 **30 天**（首次运行起算，重启不续期）；提供**安装版**与**绿色版（免安装）**，安装包自带 .NET 8 运行时，目标机无需另装环境。
-
-## About (English)
-
-BridgeLink OPC Gateway is a Windows industrial data acquisition gateway. It collects data from PLCs, meters, power devices and databases through 39 built-in drivers, unifies everything into a tag model, and exposes it over a standard OPC UA server. The runtime runs as a Windows service; configuration is done in a WPF desktop client (BridgeLink Studio). A 30-day trial is available, and the installers are self-contained — no .NET installation required.
-
-[![Release](https://img.shields.io/github/v/release/g18696696540-commits/bridgelink-releases?label=最新版本&color=0b7285)](../../releases/latest)
-[![Downloads](https://img.shields.io/github/downloads/g18696696540-commits/bridgelink-releases/total?label=下载量&color=2f9e44)](../../releases)
-![Platform](https://img.shields.io/badge/平台-Windows%2010%2F11%20x64-0078D4)
-![OPC UA](https://img.shields.io/badge/OPC%20UA-4840-0b7285)
-
-## 功能详情
-
-### 1. 多协议采集（39 个自研驱动）
-
-- **PLC / 现场设备**：Siemens S7、S7-PPI、三菱 MC（Melsec / Mitsubishi）、Omron FINS、Omron CIP、Allen-Bradley、DF1、Beckhoff ADS、LS（XGT）、Panasonic、Fatek、GE SRTP、Modbus RTU / TCP；
-- **电力 / 楼宇**：IEC 101、IEC 104、IEC 61850、DL/T 645、DNP3、BACnet；
-- **消息与数据库**：MQTT、AMQP、STOMP、CoAP、HTTP、WebSocket、MTConnect、SNMP、MySQL、PostgreSQL、MongoDB、Redis、InfluxDB、TDengine、Prometheus；
-- **通用能力**：OPC UA 客户端采集、内置**模拟器**（没有设备也能把工程与流程调通）、通用透传与文本协议；
-- **工程操作**：通道 → 设备 → 标签三级模型，支持 **CSV 导入 / 导出**、复制粘贴设备与标记、**测试连接**、单点读取与写入。
-
-### 2. 标签模型
-
-- 数据类型：Bool、Byte、Int16 / Int32 / Int64、UInt16 / UInt32 / UInt64、Float、Double、String；
-- 读写权限（R / W / RW）、启用停用、描述备注；
-- **线性变换**（`Scale` / `Offset`）与**死区**（`Deadband`），工程侧直接换算工程量；
-- **扫描组**：按组设置采集周期，绝对下限 **10 ms**；
-- Modbus 地址按现场习惯填写：`HR:100`（0 基偏移）、`4xxxx`（整体偏 1）、`%MW<n>`（与 `HR:<n>` 一一对应）；字符串用 `,STRINGn`（1–240 字符），字序支持 `ABCD`（默认）与 `CDAB`（汇川、三菱、CODESYS 常用）。
-
-### 3. OPC UA 服务端
-
-- 端点 `opc.tcp://<主机>:4840/BridgeLink/Server`，绑定网卡、端口、端点路径均可配置；
-- 安全策略 `None` / `Sign` / `SignAndEncrypt` 可分别开关；可关闭匿名访问并配置用户名密码；
-- 会话上限可配（设计目标 10,000）；
-- 标签右键**复制 OPC UA NodeId**，直接给 MES / SCADA / 组态软件使用。
-
-### 4. 实时监控
-
-- 标签页实时值、质量与时间戳，支持筛选、分页与「仅启用」；
-- **监控浮框**：把常用点位固定成独立小窗，常驻桌面；
-- 右键**读取 / 写入 / 加入监控**，不启动整条采集也能单点调试。
-
-### 5. 流程测试（信号联调）
-
-- 按**节点树**配置：触发点 → 等待点 → 采集点 → 输出信号点，父节点完成自动武装子节点；
-- 触发方式四种：父完成 / 点位条件 / 界面按钮 / 定时；条件支持 `=` `≠` `>` `<` 与上升沿、下降沿，可「全部满足」或「任一满足」；
-- 只需给首工位一个触发，就能按信号关系跑通整条链路；支持循环与循环延时；
-- 节点级超时只停该节点及子树，其余分支继续；
-- 运行期实时记录（时间 / 轮次 / 节点 / 点位 / 值 / 质量 / 耗时）并可导出 CSV；
-- **零侵入**：只读工程标签，配置存旁路 JSON，不修改工程文件，不动 Runtime / 驱动。
-
-### 6. 后台服务与托盘
-
-- `BridgeLinkRuntime` 注册为 Windows 服务，安装后开机自启，无人值守运行；
-- 托盘程序随系统登录启动，可快速打开 Studio、查看服务状态。
-
-### 7. 容量与部署
-
-- 设计容量：**500 万标签 / 5 万设备 / 1 万 OPC UA 会话**（工程级可配）；
-- 自包含发布（win-x64），安装包内含 .NET 8，目标机无需安装运行时；
-- 默认安装目录 `C:\Program Files\BridgeLink`，含 `Studio` / `Runtime` / `Tray` / `docs`；
-- 卸载不会删除 `ProgramData` 下的工程与授权信息，重装不丢配置。
-
-### 8. 授权与试用
-
-- 未激活试用 **30 天**，从首次运行起算，重启服务或 Studio 不会续期；
-- 到期后在 Studio「关于 → 授权许可」复制**机器码**，向供应商申请正式 License 导入即可；
-- 授权与激活全程**离线**，与机器码绑定。
-
-## 适用场景
-
-产线数据采集 · PLC 联网与协议转换 · 对接 MES / SCADA / 组态软件 · OPC UA 统一接口 · 工位信号联调与联锁验证 · 无设备时的工程预调试（内置模拟器） · 老旧设备数据上云前的协议归一
-
-## 常见问题（FAQ）
-
-**Q：支持哪些 PLC 和协议？**
-
-Siemens S7 / S7-PPI、三菱 MC、Omron FINS / CIP、Allen-Bradley、Beckhoff ADS、LS、Panasonic、Fatek、GE SRTP、Modbus RTU / TCP；电力侧支持 IEC 101 / 104 / 61850、DL/T 645、DNP3、BACnet；另有 MQTT、HTTP、WebSocket、MySQL、PostgreSQL、Redis、InfluxDB、TDengine 等 30 余种数据源。
-
-**Q：Modbus 地址怎么写？**
-
-三种写法都支持：`HR:100` 表示保持寄存器偏移 100（0 基）；`40001` 这类 `4xxxx` 写法整体偏 1（`40001` = 偏移 0）；`%MW100` 与 `HR:100` 等价。字符串写成 `HR:100,STRING20`，长度 1–240。
-
-**Q：一个字里的高低字节顺序不对怎么办？**
-
-在标签上设置**字序**：默认 `ABCD`；汇川、三菱、CODESYS 常用 `CDAB`。字符串另有字节序选项。
-
-**Q：一个网关能采多少点？**
-
-设计目标是 500 万标签、5 万设备、1 万 OPC UA 会话，实际取决于现场协议、扫描周期与硬件；建议按产线分段部署，用扫描组分周期采集。
-
-**Q：OPC UA 客户端怎么连？**
-
-`opc.tcp://<主机IP>:4840/BridgeLink/Server`。若关闭了匿名访问，需要先在工程设置里配置用户名与密码；安全策略按客户端要求选择 None / Sign / SignAndEncrypt。
-
-**Q：试用多久？到期会怎样？**
-
-未激活可试用 30 天（首次运行起算，重启不续期）。到期后 Runtime 停止采集并提示导入正式 License，导入后恢复，无需重装。
-
-**Q：绿色版怎么用？**
-
-解压后直接运行 `Studio\BridgeLink.Studio.exe`；Runtime 需手动启动 `Runtime\BridgeLink.Runtime.exe`（绿色版不注册 Windows 服务）。
-
-**Q：服务起不来或采不到数据？**
-
-1）`services.msc` 确认 `BridgeLinkRuntime` 正在运行；2）Studio 里用「测试连接」核对 IP、端口、站号；3）检查防火墙与网段；4）仍不通时导出诊断信息给供应商。
-
-**Q：支持 Windows 7 / 32 位系统吗？**
-
-只支持 **Windows 10 / 11 x64**，安装包为 win-x64 自包含发布。
-
-**Q：和 Kepware / Ignition 有什么区别？**
-
-BridgeLink 面向国内产线现场：内置国产 PLC 与仪表驱动、中文工程配置、离线授权，并把「信号联调」做进了同一套工具里。选型请以现场协议覆盖、点数规模与服务响应为准。
-
-## 下载与安装
-
-到 [Releases](../../releases) 页面下载最新版本：
-
-| 文件 | 说明 |
-| --- | --- |
-| `BridgeLink-Setup-<版本>.exe` | 安装版：Studio + Runtime 服务 + 托盘，含开始菜单快捷方式，需管理员权限 |
-| `BridgeLink-Setup-<版本>.zip` | 绿色版：解压即用，不注册服务 |
-| `BridgeLink-Web-<版本>.zip` | 官网站点发布包（IIS / ASP.NET Core 8，自包含 win-x64，不含 `wwwroot\downloads`） |
-| `*.sha256` | 对应文件的 SHA-256 校验值 |
-
-```powershell
-Get-FileHash .\BridgeLink-Setup-<版本>.exe -Algorithm SHA256
-```
-
-与同名 `.sha256` 文件比对一致后再运行。绿色版首次运行如遇 SmartScreen「未知发布者」，选择「更多信息 → 仍要运行」。
-
-## 系统要求
-
-- Windows 10 / 11，64 位；
-- 自包含发布，**无需安装 .NET**；
-- 建议 4 GB 以上内存；点位规模大、扫描周期短时按实际压力评估；
-- 安装版需要管理员权限（注册 Windows 服务、写 `Program Files`）。
-
-## 技术栈
-
-.NET 8 · C# · WPF（Studio）· Windows Service（Runtime）· OPC UA 服务端 · 39 个自研协议驱动 · win-x64 自包含发布（无需安装 .NET）
-
-## 说明
-
-- 本仓库**只发布 Windows 安装包与绿色版**，不包含源代码；
-- 协议与设备的兼容性以现场实测为准，特殊型号可联系供应商补充驱动；
-- 采集与转发涉及现场设备与生产数据，请只在获得授权的设备与网络中使用。
+> ### ⚠️ 商业专有软件与付费授权重要声明（Commercial License Notice）
+>
+> 1. **非开源闭源软件**：**BridgeLink OPC Gateway** 为重庆乾端科技有限公司享有完整自主知识产权的**商业专有闭源软件**。本仓库仅作为官方二进制安装包分发渠道，**不开源、不上传源代码**。
+> 2. **评估试用边界**：未导入授权文件时提供自首次运行起 **30 天** 的评估测试期，**仅限非商业性质的技术评估、实验室验证与现场选型打样**。
+> 3. **商用必须支付费用**：**任何用于工业生产现场运行、商业集成项目交付、OEM 设备出厂预装或经营性服务的行为，均必须支付许可费用购买正式商业授权**。
+> 4. **统一买断定价**：正式商业授权全国统一含税买断价为 **¥5,000 / 套**（单机机器码绑定 · 永久有效 · 零后续年费 · 151 种协议全开 · OPC UA 并发会话不限制）。
+> 5. **商务与授权签发**：复制 Studio 内「关于 → 授权许可」中的 16 位机器码，致电或添加同号微信 **`186-9669-6540`**（重庆乾端科技有限公司），付款后 5 分钟内即时签发纯离线激活码或 RSA-SHA256 签名 `.lic` 授权文件。
+>
+> *Commercial Notice: BridgeLink OPC Gateway is proprietary closed-source software owned by Chongqing Qianduan Technology Co., Ltd. Source code is NOT published. The 30-day unactivated trial is strictly for non-commercial evaluation and testing only. Any production deployment, commercial project delivery, or OEM pre-installation requires purchasing a paid Commercial License (¥5,000 CNY / machine, perpetual buyout, tax included).*
 
 ---
 
-**关键词**：OPC UA 网关、工业数据采集、PLC 采集、Modbus 采集、西门子 S7、三菱 MC、欧姆龙 FINS、Allen-Bradley、Beckhoff ADS、IEC 104、DL/T 645、BACnet、MQTT 采集、数据库采集、标签引擎、实时监控、信号联调、流程测试、Windows 服务、绿色版、免安装、离线授权、BridgeLink、桥联、重庆乾端科技。
+## 产品概述
 
-**Keywords**: OPC UA gateway, industrial data acquisition, PLC data collection, Modbus RTU/TCP, Siemens S7, Mitsubishi MC, Omron FINS, Allen-Bradley, Beckhoff ADS, IEC 104, DLT645, BACnet, MQTT, tag engine, real-time monitoring, Windows service, portable, offline licensing, BridgeLink.
+**BridgeLink OPC Gateway（桥联工业网关）** 是一款运行于 Windows 平台的企业级工业数据采集与北向标准发布平台：内置 **151 种工业与 IT 通讯驱动**，将西门子、汇川、三菱、欧姆龙、罗克韦尔 AB、倍福等主流 PLC、电力规约仪表及时序数据库统一汇聚为高性能内存快照，对外发布标准 **OPC UA Server**（默认端点 `opc.tcp://<主机IP>:4840/BridgeLink/Server`，固定锁定 `ns=2`）。
+
+- **BridgeLink Studio**：纯中文桌面可视化组态、5 万点秒开实时监控、通道/设备在线联调与一键脱敏诊断包导出工具。
+- **BridgeLink Runtime**：7×24 小时无人值守 Windows 系统服务（开机自启），内置 **DeviceWorker 设备进程隔离沙箱** 与 **90 秒扫描停滞看门狗自愈**。
+- **零外部依赖**：安装包自包含 .NET 8 运行时与全部 151 种协议驱动，纯内网隔离车间双击即装即用。
+
+---
+
+## 核心技术特性（v1.5.40）
+
+### 1. 全量 151 种工业与 IT 协议驱动（一次买断全开，不拆包收费）
+
+- **主流 PLC 家族**：Siemens S7（200 Smart / 300 / 400 / 1200 / 1500）、S7-200 PPI、汇川全系（H5U / H3U / AM400 / AM600 / AM800 / Easy）、三菱 MELSEC（MC 1E/3E/4E / FX 串口与网口）、欧姆龙（FINS TCP/UDP/Serial · HostLink · NX/NJ CIP）、罗克韦尔 Allen-Bradley（ControlLogix / CompactLogix EtherNet/IP CIP · DF1）、倍福 Beckhoff TwinCAT ADS、LS XGT、松下 Mewtocol、永宏 Fatek、信捷、GE SRTP、基恩士、横河、安川、发那科机器人等；
+- **通用现场总线**：Modbus TCP / RTU / ASCII 及 RTU-over-TCP / ASCII-over-TCP / Modbus Slave（完整支持 `ABCD` / `CDAB` / `BADC` / `DCBA` 字序与 `big` / `little` 字符串字节序，位写内置「读-改-写」防误清保护）；
+- **电力能源与楼宇**：IEC 60870-5-101 / 104、IEC 61850 MMS、国标 DL/T 645（1997/2007 电能表）、DNP3、BACnet/IP、SNMP v2c/v3；
+- **IT 消息与数据库南向采集**：OPC UA Client、MQTT 3.1.1、AMQP、STOMP、HTTP/JSON、WebSocket、CoAP、MTConnect、Prometheus、MySQL、PostgreSQL、MongoDB、Redis、InfluxDB、TDengine，以及内置离线虚拟波形/内存仿真器。
+
+### 2. 独创「零点位（免建点）物理直连」+ 标准工程标签双引擎
+
+- **免建点直连模式**：仅需建立通道与设备，无需在网关重复录入成千上万条标签，MES / SCADA / 上位机即可通过 `ns=2;s=通道名.设备名.PLC原生地址` 直接双向读写与周期订阅；
+- **多语法自动识别**：全面支持 `HR:4055@Float`、`HR:4068,REAL`、`HR:4005,STRING29`、`HR:4005@String(29)`、`DB811,STRING36.30`、`D100@Float` 等动态类型后缀；
+- **Kepware 平滑迁移**：支持导入 `.opf` 工程与 CSV 批量点表导入导出，命名空间固定锁定 `ns=2`。
+
+### 3. 单机 5 万点高并发与工业级高可靠守护
+
+- **Scale-2 分片引擎**：O(1) 节点反向索引、批量建订合并与 512 点微批低锁推送，千点扫描 P99 低至 `12.2 ms`；Studio 全量监控采用 80 行可见视口切片刷新，5 万点秒开不卡顿；
+- **读写通道物理隔离**：扫描轮询、实时监控与北向下发写值采用独立 I/O 通道调度，高频写值不阻塞周期数采；
+- **三重防损与自愈**：工程保存采用原子写 + `.bak` 自动备份 + 大工程（>100 KB）防空覆盖硬锁；内置 90 秒扫描停滞看门狗自动重启恢复。
+
+---
+
+## 评估版与正式商业授权对比
+
+| 授权维度 | Evaluation 评估测试版（未激活） | Commercial 正式商业授权 |
+| --- | --- | --- |
+| **软件费用** | **¥0**（首次运行起连续 30 天） | **¥5,000 / 套**（全国统一含税买断价，零年费） |
+| **商业 / 生产使用许可** | ❌ **严禁商用**（仅限选型测试与售前打样） | ✅ **合法生产车间运行、商业项目交付与 OEM 预装** |
+| **授权有效期** | 30 天（重启不续期，期满停止采集） | **永久有效**（单台工控机机器码绑定） |
+| **驱动协议范围** | 151 种开放评估 | **151 种全量永久解锁（无拆包收费）** |
+| **Tag 与会话容量** | 5,000 Tag · 最多 10 个 OPC UA 会话 | **500 万 Tag 设计上限 · OPC UA 并发会话不限制** |
+| **激活方式** | 安装即开启评估计时 | **纯离线激活码** 或 **RSA-SHA256 签名 `.lic` 文件** |
+| **发票与原厂支持** | 随包文档与选型咨询 | **增值税发票 · 原厂研发级优先排障与 12 个月缺陷修复** |
+
+---
+
+## 下载与校验说明
+
+请前往 [**Releases 页面**](../../releases/latest) 下载最新发行版二进制包：
+
+| 发布文件 | 用途说明 |
+| --- | --- |
+| `BridgeLink-Setup-<版本>.exe` | **推荐**：Windows x64 一体化安装程序（含 Studio + Runtime Windows 服务 + DeviceWorker + 托盘程序 + 自包含 .NET 8 运行时），支持直接覆盖旧版平滑升级 |
+| `BridgeLink-Setup-<版本>.zip` | ZIP 压缩归档包（内含上述安装程序及商业许可安装说明 `Install.txt`，供企业防火墙或浏览器拦截 `.exe` 下载时使用） |
+| `*.sha256` | 对应安装包的 SHA-256 完整性校验值文件 |
+
+下载后可在 PowerShell 中核对 SHA-256 哈希值：
+
+```powershell
+Get-FileHash .\BridgeLink-Setup-1.5.40.exe -Algorithm SHA256
+```
+
+---
+
+## 运行环境要求
+
+- **操作系统**：Windows 10 / Windows 11 / Windows Server 2016 / 2019 / 2022（64 位 `x64`）；
+- **运行依赖**：**无**（自包含发布，无需在目标工控机安装 .NET 运行时）；
+- **安装权限**：注册 `BridgeLinkRuntime` 系统服务需管理员权限；支持静默部署参数 `/VERYSILENT /SUPPRESSMSGBOXES /NORESTART`。
+
+---
+
+## 版权与商务联系
+
+- **著作权人**：重庆乾端科技有限公司（Chongqing Qianduan Technology Co., Ltd.）
+- **许可协议**：详见随包附带的 [最终用户许可协议（LICENSE-EULA.txt）](./LICENSE-EULA.txt)
+- **商业授权采购 / 全国区域代理招商（电话同微信）**：**`186-9669-6540`**
+
+© 重庆乾端科技有限公司 保留所有权利。未经书面商业授权，严禁将本软件用于生产经营或商业交付，严禁反向工程、反编译或规避授权机制。
