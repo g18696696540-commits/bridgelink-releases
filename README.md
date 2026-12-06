@@ -28,7 +28,7 @@
 
 ---
 
-## 核心技术特性（v1.5.40）
+## 核心技术特性（v1.5.41 安全加固发行版）
 
 ### 1. 全量 151 种工业与 IT 协议驱动（一次买断全开，不拆包收费）
 
@@ -78,7 +78,7 @@
 下载后可在 PowerShell 中核对 SHA-256 哈希值：
 
 ```powershell
-Get-FileHash .\BridgeLink-Setup-1.5.40.exe -Algorithm SHA256
+Get-FileHash .\BridgeLink-Setup-1.5.41.exe -Algorithm SHA256
 ```
 
 ---
